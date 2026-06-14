@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="TN Finance"/>
+<title>True North Finance</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html,body{height:100%;background:#0A0D14;overscroll-behavior:none;}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',sans-serif;color:#F1F5F9;overflow-x:hidden;}
+:root{
+  --bg:#0A0D14;--card:#151B28;--card2:#0F1420;--border:#1E2A40;
+  --text:#F1F5F9;--text2:#94A3B8;--text3:#4B5A72;
+  --accent:#6366F1;--green:#22C55E;--red:#EF4444;--amber:#F59E0B;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+#app{max-width:430px;margin:0 auto;min-height:100vh;}
+.screen{display:none;min-height:100vh;padding-bottom:calc(90px + var(--safe-bot));}
+.screen.active{display:block;}
+.hdr{padding:calc(var(--safe-top) + 52px) 20px 18px;background:var(--card);border-bottom:1px solid var(--border);}
+.back-btn{background:none;border:none;color:var(--accent);font-size:17px;cursor:pointer;padding:0 0 14px;display:flex;align-items:center;gap:4px;font-family:inherit;}
+.tag{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;}
+.h1{font-size:24px;font-weight:800;line-height:1.2;margin-top:4px;}
+.h2{font-size:20px;font-weight:800;line-height:1.2;}
+.sub{font-size:13px;color:var(--text2);margin-top:3px;}
+.pad{padding:16px;}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:16px;margin-bottom:10px;}
+.card2{background:var(--card2);border-radius:11px;padding:12px 14px;margin-bottom:7px;border:1px solid var(--border);}
+.btn{width:100%;padding:15px;border-radius:13px;border:none;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity .15s;}
+.btn:active{opacity:.8;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-green{background:var(--green);color:#fff;}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text2);}
+.btn-danger{background:none;border:1px solid #EF444444;color:var(--red);}
+.btn-sm{padding:8px 16px;border-radius:9px;font-size:13px;font-weight:700;border:none;cursor:pointer;font-family:inherit;}
+input,select{background:var(--card2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 14px;font-size:16px;width:100%;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus{border-color:var(--accent);}
+select option{background:#151B28;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;display:inline-block;}
+.nav-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(10,13,20,.96);border-top:1px solid var(--border);display:flex;padding:10px 0 calc(10px + var(--safe-bot));backdrop-filter:blur(16px);z-index:100;}
+.nav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font-family:inherit;}
+.nav-icon{font-size:22px;line-height:1;}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.04em;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.stat-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:14px;}
+.stat-val{font-size:22px;font-weight:800;margin-top:4px;line-height:1;}
+.stat-lbl{font-size:11px;color:var(--text3);font-weight:600;}
+.progress-bar{background:var(--card2);border-radius:4px;height:5px;overflow:hidden;margin-top:8px;}
+.progress-fill{height:100%;border-radius:4px;transition:width .4s;}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.row:last-child{border-bottom:none;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.modal{background:var(--card);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:430px;max-height:85vh;overflow-y:auto;padding-bottom:calc(20px + var(--safe-bot));}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.divider{height:1px;background:var(--border);margin:14px 0;}
+.payment-row{background:var(--card2);border-radius:10px;padding:11px 14px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;}
+.avalanche-rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;}
+.budget-cat-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.budget-cat-row:last-child{border-bottom:none;}
+.empty{text-align:center;padding:40px 20px;color:var(--text2);font-size:14px;line-height:1.8;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- DASHBOARD -->
+  <div id="screen-home" class="screen active">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">Ricky P · Finance</div>
+      <div class="h1">Financial Tracker</div>
+      <div id="dash-date" class="sub"></div>
+    </div>
+    <div class="pad">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-lbl">Total Debt</div>
+          <div class="stat-val" id="stat-total-debt" style="color:var(--red);">$0</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;" id="stat-debt-change"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Min. Payments</div>
+          <div class="stat-val" id="stat-min-pay" style="color:var(--amber);">$0</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;">due this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Cards Tracked</div>
+          <div class="stat-val" id="stat-cards" style="color:var(--accent);">0</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;" id="stat-cards-sub"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-lbl">Budget Left</div>
+          <div class="stat-val" id="stat-budget-left" style="color:var(--green);">$0</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:4px;">this month</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div class="tag" style="color:var(--text3);">Payoff Progress</div>
+          <div id="payoff-pct" style="font-size:12px;font-weight:700;color:var(--accent);"></div>
+        </div>
+        <div class="progress-bar" style="height:8px;">
+          <div id="payoff-fill" class="progress-fill" style="background:var(--green);width:0%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;">
+          <div style="font-size:11px;color:var(--text3);">Started: <span id="payoff-start" style="color:var(--text2);"></span></div>
+          <div style="font-size:11px;color:var(--text3);">Paid off: <span id="payoff-paid" style="color:var(--green);font-weight:700;"></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div class="tag" style="color:var(--amber);">🏔️ Avalanche Attack</div>
+          <span style="font-size:11px;color:var(--text3);">Highest APR first</span>
+        </div>
+        <div id="avalanche-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARDS -->
+  <div id="screen-cards" class="screen">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">Credit Cards</div>
+      <div class="h1">My Cards</div>
+      <div class="sub" id="cards-sub"></div>
+    </div>
+    <div class="pad">
+      <button class="btn btn-primary" style="margin-bottom:14px;" onclick="openAddCard()">+ Add Card</button>
+      <div id="cards-list"></div>
+    </div>
+  </div>
+
+  <!-- BUDGET -->
+  <div id="screen-budget" class="screen">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">Monthly Budget</div>
+      <div class="h1" id="budget-month-title"></div>
+      <div class="sub" id="budget-sub"></div>
+    </div>
+    <div class="pad">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <div class="stat-lbl">Monthly Income</div>
+            <div id="budget-income-display" style="font-size:20px;font-weight:800;color:var(--green);margin-top:2px;">$0</div>
+          </div>
+          <button class="btn-sm btn-outline" onclick="editIncome()">Edit</button>
+        </div>
+        <div class="divider" style="margin:10px 0;"></div>
+        <div style="display:flex;justify-content:space-between;">
+          <div><div class="stat-lbl">Spent</div><div id="budget-spent" style="font-size:18px;font-weight:800;color:var(--red);margin-top:2px;">$0</div></div>
+          <div style="text-align:center;"><div class="stat-lbl">Min Payments</div><div id="budget-mins" style="font-size:18px;font-weight:800;color:var(--amber);margin-top:2px;">$0</div></div>
+          <div style="text-align:right;"><div class="stat-lbl">Remaining</div><div id="budget-remaining" style="font-size:18px;font-weight:800;color:var(--green);margin-top:2px;">$0</div></div>
+        </div>
+        <div class="progress-bar" style="margin-top:12px;height:6px;">
+          <div id="budget-fill" class="progress-fill" style="background:var(--green);width:0%;"></div>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="margin-bottom:14px;" onclick="openAddExpense()">+ Log Expense</button>
+      <div id="budget-cats"></div>
+    </div>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div id="screen-payments" class="screen">
+    <div class="hdr">
+      <div class="tag" style="color:var(--accent);">Payment Log</div>
+      <div class="h1">Payments</div>
+      <div class="sub" id="pay-sub"></div>
+    </div>
+    <div class="pad">
+      <button class="btn btn-green" style="margin-bottom:14px;" onclick="openLogPayment()">+ Log Payment</button>
+      <div id="payments-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-overlay" class="modal-overlay" style="display:none;" onclick="closeModal(event)">
+    <div class="modal" id="modal-content">
+      <div class="modal-handle"></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="nav-bar">
+    <button class="nav-btn" onclick="goScreen('home')">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label" id="nav-lbl-home" style="color:var(--accent);">Dashboard</span>
+    </button>
+    <button class="nav-btn" onclick="goScreen('cards')">
+      <span class="nav-icon">💳</span>
+      <span class="nav-label" id="nav-lbl-cards" style="color:var(--text3);">Cards</span>
+    </button>
+    <button class="nav-btn" onclick="goScreen('budget')">
+      <span class="nav-icon">💰</span>
+      <span class="nav-label" id="nav-lbl-budget" style="color:var(--text3);">Budget</span>
+    </button>
+    <button class="nav-btn" onclick="goScreen('payments')">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label" id="nav-lbl-payments" style="color:var(--text3);">Payments</span>
+    </button>
+  </nav>
+
+</div>
+<script>
+const CATS=["Housing","Food","Transport","Utilities","Entertainment","Health","Shopping","Other"];
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+let D={cards:[],payments:[],budget:{income:0,expenses:[]},startingDebt:0,initialized:false};
+
+function load(){try{const d=localStorage.getItem("tn_finance");if(d)D=JSON.parse(d);}catch(e){}}
+function save(){try{localStorage.setItem("tn_finance",JSON.stringify(D));}catch(e){}}
+function fmt(n){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",minimumFractionDigits:0,maximumFractionDigits:0}).fmt(n);}
+function fmtD(n){return"$"+Math.round(Math.abs(n)).toLocaleString();}
+function totalDebt(){return D.cards.reduce((s,c)=>s+parseFloat(c.balance||0),0);}
+function totalMin(){return D.cards.reduce((s,c)=>s+parseFloat(c.minPayment||0),0);}
+function totalSpent(){return D.budget.expenses.reduce((s,e)=>s+parseFloat(e.amount||0),0);}
+function nowMonth(){const d=new Date();return`${d.getFullYear()}-${d.getMonth()}`;}
+
+function goScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+id).classList.add("active");
+  ["home","cards","budget","payments"].forEach(n=>{
+    const el=document.getElementById("nav-lbl-"+n);
+    if(el)el.style.color=n===id?"var(--accent)":"var(--text3)";
+  });
+  window.scrollTo(0,0);
+  if(id==="home")renderDash();
+  else if(id==="cards")renderCards();
+  else if(id==="budget")renderBudget();
+  else if(id==="payments")renderPayments();
+}
+
+function renderDash(){
+  const now=new Date();
+  document.getElementById("dash-date").textContent=`${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  const debt=totalDebt();
+  const mins=totalMin();
+  const income=parseFloat(D.budget.income||0);
+  const spent=totalSpent();
+  const left=income-spent-mins;
+  document.getElementById("stat-total-debt").textContent=fmtD(debt);
+  document.getElementById("stat-min-pay").textContent=fmtD(mins);
+  document.getElementById("stat-cards").textContent=D.cards.length;
+  document.getElementById("stat-cards-sub").textContent=D.cards.length===1?"card tracked":"cards tracked";
+  document.getElementById("stat-budget-left").textContent=fmtD(Math.max(0,left));
+  document.getElementById("stat-budget-left").style.color=left<0?"var(--red)":"var(--green)";
+
+  const startDebt=parseFloat(D.startingDebt||debt||1);
+  const paidOff=Math.max(0,startDebt-debt);
+  const pct=startDebt>0?Math.min(100,Math.round(paidOff/startDebt*100)):0;
+  document.getElementById("payoff-pct").textContent=`${pct}% paid off`;
+  document.getElementById("payoff-fill").style.width=`${pct}%`;
+  document.getElementById("payoff-start").textContent=fmtD(startDebt);
+  document.getElementById("payoff-paid").textContent=fmtD(paidOff);
+
+  const debtChange=document.getElementById("stat-debt-change");
+  const totalPaid=D.payments.reduce((s,p)=>s+parseFloat(p.amount||0),0);
+  debtChange.textContent=totalPaid>0?`↓ ${fmtD(totalPaid)} paid`:"";
+  debtChange.style.color="var(--green)";
+
+  const sorted=[...D.cards].sort((a,b)=>parseFloat(b.apr||0)-parseFloat(a.apr||0));
+  const avEl=document.getElementById("avalanche-preview");
+  if(!sorted.length){avEl.innerHTML=`<div style="color:var(--text3);font-size:13px;padding:8px 0;">Add cards to see your attack plan.</div>`;return;}
+  avEl.innerHTML=sorted.slice(0,4).map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid ${i<Math.min(sorted.length,4)-1?"var(--border)":"transparent"};">
+      <div class="avalanche-rank" style="background:${i===0?"var(--red)":i===1?"var(--amber)":"var(--card2)"};color:${i<2?"#fff":"var(--text2)"};">${i+1}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+        <div style="font-size:11px;color:var(--text3);">${c.apr}% APR · ${fmtD(c.balance)} balance</div>
+      </div>
+      ${i===0?`<span class="badge" style="background:#EF444422;color:var(--red);">ATTACK</span>`:`<span style="font-size:11px;color:var(--text3);">Min only</span>`}
+    </div>
+  `).join("")+`${sorted.length>4?`<div style="font-size:11px;color:var(--text3);padding-top:8px;">+${sorted.length-4} more cards</div>`:""}`;
+}
+
+function renderCards(){
+  const debt=totalDebt();
+  document.getElementById("cards-sub").textContent=`${D.cards.length} card${D.cards.length!==1?"s":""} · ${fmtD(debt)} total`;
+  const sorted=[...D.cards].sort((a,b)=>parseFloat(b.apr||0)-parseFloat(a.apr||0));
+  const el=document.getElementById("cards-list");
+  if(!D.cards.length){el.innerHTML=`<div class="empty">No cards yet.<br/>Tap + Add Card to get started.</div>`;return;}
+  el.innerHTML=sorted.map((c,i)=>{
+    const bal=parseFloat(c.balance||0);
+    const lim=parseFloat(c.limit||0);
+    const util=lim>0?Math.round(bal/lim*100):0;
+    const utilColor=util>80?"var(--red)":util>50?"var(--amber)":"var(--green)";
+    return`<div class="card" style="cursor:pointer;" onclick="openCardDetail('${c.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div>
+          <div style="font-size:15px;font-weight:800;">${c.name}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px;">${c.apr}% APR · Min: ${fmtD(c.minPayment)}/mo</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:20px;font-weight:800;color:var(--red);">${fmtD(bal)}</div>
+          <div style="font-size:11px;color:var(--text3);">of ${fmtD(lim)}</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="background:${utilColor};width:${Math.min(100,util)}%;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;">
+        <span style="font-size:11px;color:var(--text3);">Utilization</span>
+        <span style="font-size:11px;font-weight:700;color:${utilColor};">${util}%</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderBudget(){
+  const now=new Date();
+  document.getElementById("budget-month-title").textContent=`${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  const income=parseFloat(D.budget.income||0);
+  const spent=totalSpent();
+  const mins=totalMin();
+  const remaining=income-spent-mins;
+  const pct=income>0?Math.min(100,Math.round((spent+mins)/income*100)):0;
+  document.getElementById("budget-income-display").textContent=fmtD(income);
+  document.getElementById("budget-spent").textContent=fmtD(spent);
+  document.getElementById("budget-mins").textContent=fmtD(mins);
+  document.getElementById("budget-remaining").textContent=fmtD(Math.abs(remaining));
+  document.getElementById("budget-remaining").style.color=remaining<0?"var(--red)":"var(--green)";
+  document.getElementById("budget-fill").style.width=`${pct}%`;
+  document.getElementById("budget-fill").style.background=pct>90?"var(--red)":pct>70?"var(--amber)":"var(--green)";
+  document.getElementById("budget-sub").textContent=income>0?`${pct}% of budget used`:"Set your monthly income to start";
+
+  const byCat={};
+  D.budget.expenses.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+parseFloat(e.amount||0);});
+  const catEl=document.getElementById("budget-cats");
+  if(!Object.keys(byCat).length&&!D.budget.expenses.length){
+    catEl.innerHTML=`<div class="empty">No expenses logged yet.<br/>Tap + Log Expense to start tracking.</div>`;return;
+  }
+  catEl.innerHTML=`<div class="card"><div class="tag" style="color:var(--text3);margin-bottom:10px;">Spending by Category</div>`+
+    CATS.filter(c=>byCat[c]).map(c=>{
+      const amt=byCat[c]||0;
+      const pctCat=spent>0?Math.round(amt/spent*100):0;
+      return`<div class="budget-cat-row">
+        <div style="flex:1;"><div style="font-size:13px;font-weight:600;">${c}</div>
+        <div class="progress-bar" style="margin-top:5px;"><div class="progress-fill" style="background:var(--accent);width:${pctCat}%;"></div></div></div>
+        <div style="text-align:right;margin-left:12px;flex-shrink:0;">
+          <div style="font-size:13px;font-weight:700;">${fmtD(amt)}</div>
+          <div style="font-size:10px;color:var(--text3);">${pctCat}%</div>
+        </div>
+      </div>`;
+    }).join("")+
+    `<div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;font-weight:700;">Total Expenses</span>
+      <span style="font-size:14px;font-weight:800;color:var(--red);">${fmtD(spent)}</span>
+    </div></div>`;
+  if(D.budget.expenses.length){
+    catEl.innerHTML+=`<div class="card"><div class="tag" style="color:var(--text3);margin-bottom:8px;">Recent Expenses</div>`+
+      [...D.budget.expenses].reverse().slice(0,10).map(e=>`
+        <div class="row"><div><div style="font-size:13px;font-weight:600;">${e.note||e.category}</div><div style="font-size:11px;color:var(--text3);">${e.category} · ${e.date}</div></div>
+        <div style="font-size:14px;font-weight:700;color:var(--red);">-${fmtD(e.amount)}</div></div>`).join("")+
+      `</div>`;
+  }
+}
+
+function renderPayments(){
+  document.getElementById("pay-sub").textContent=`${D.payments.length} payment${D.payments.length!==1?"s":""} logged`;
+  const el=document.getElementById("payments-list");
+  if(!D.payments.length){el.innerHTML=`<div class="empty">No payments logged yet.<br/>Every payment gets you closer.</div>`;return;}
+  el.innerHTML=[...D.payments].reverse().map(p=>`
+    <div class="payment-row">
+      <div>
+        <div style="font-size:13px;font-weight:700;">${p.cardName}</div>
+        <div style="font-size:11px;color:var(--text3);">${p.date}${p.note?` · ${p.note}`:""}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:15px;font-weight:800;color:var(--green);">-${fmtD(p.amount)}</div>
+        ${p.type==="extra"?`<span class="badge" style="background:#22c55e22;color:var(--green);">EXTRA</span>`:`<span style="font-size:10px;color:var(--text3);">minimum</span>`}
+      </div>
+    </div>`).join("");
+}
+
+function openModal(html){
+  document.getElementById("modal-body").innerHTML=html;
+  document.getElementById("modal-overlay").style.display="flex";
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById("modal-overlay"))return;
+  document.getElementById("modal-overlay").style.display="none";
+}
+function closeModalDirect(){document.getElementById("modal-overlay").style.display="none";}
+
+function openAddCard(){
+  openModal(`
+    <div class="h2" style="margin-bottom:16px;">Add Card</div>
+    <div class="field"><label>Card Name</label><input id="m-name" placeholder="e.g. Chase Sapphire"/></div>
+    <div class="field"><label>Current Balance ($)</label><input id="m-bal" type="number" placeholder="0" inputmode="decimal"/></div>
+    <div class="field"><label>Credit Limit ($)</label><input id="m-lim" type="number" placeholder="0" inputmode="decimal"/></div>
+    <div class="field"><label>APR (%)</label><input id="m-apr" type="number" placeholder="0.0" inputmode="decimal"/></div>
+    <div class="field"><label>Minimum Payment ($/mo)</label><input id="m-min" type="number" placeholder="0" inputmode="decimal"/></div>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="saveCard()">Save Card</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModalDirect()">Cancel</button>
+  `);
+}
+
+function saveCard(){
+  const name=document.getElementById("m-name").value.trim();
+  const bal=document.getElementById("m-bal").value;
+  const lim=document.getElementById("m-lim").value;
+  const apr=document.getElementById("m-apr").value;
+  const min=document.getElementById("m-min").value;
+  if(!name||!bal){alert("Card name and balance are required.");return;}
+  const card={id:Date.now().toString(),name,balance:parseFloat(bal),limit:parseFloat(lim)||0,apr:parseFloat(apr)||0,minPayment:parseFloat(min)||0,createdAt:new Date().toISOString()};
+  D.cards.push(card);
+  if(!D.initialized){D.startingDebt=totalDebt();D.initialized=true;}
+  save();closeModalDirect();renderCards();
+}
+
+function openCardDetail(id){
+  const card=D.cards.find(c=>c.id===id);
+  if(!card)return;
+  openModal(`
+    <div class="h2" style="margin-bottom:4px;">${card.name}</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">${card.apr}% APR</div>
+    <div class="card2" style="margin-bottom:14px;">
+      <div class="row" style="padding:6px 0;"><span style="font-size:13px;color:var(--text2);">Balance</span><span style="font-weight:700;color:var(--red);">${fmtD(card.balance)}</span></div>
+      <div class="row" style="padding:6px 0;"><span style="font-size:13px;color:var(--text2);">Limit</span><span style="font-weight:700;">${fmtD(card.limit)}</span></div>
+      <div class="row" style="padding:6px 0;"><span style="font-size:13px;color:var(--text2);">Min Payment</span><span style="font-weight:700;color:var(--amber);">${fmtD(card.minPayment)}/mo</span></div>
+    </div>
+    <div class="field"><label>Update Balance ($)</label><input id="m-newbal" type="number" value="${card.balance}" inputmode="decimal"/></div>
+    <div class="field"><label>Update Min Payment ($)</label><input id="m-newmin" type="number" value="${card.minPayment}" inputmode="decimal"/></div>
+    <button class="btn btn-primary" style="margin-top:4px;" onclick="updateCard('${id}')">Update</button>
+    <button class="btn btn-danger" style="margin-top:8px;" onclick="deleteCard('${id}')">Delete Card</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModalDirect()">Cancel</button>
+  `);
+}
+
+function updateCard(id){
+  const card=D.cards.find(c=>c.id===id);if(!card)return;
+  card.balance=parseFloat(document.getElementById("m-newbal").value)||0;
+  card.minPayment=parseFloat(document.getElementById("m-newmin").value)||0;
+  save();closeModalDirect();renderCards();
+}
+
+function deleteCard(id){
+  if(!confirm("Delete this card?"))return;
+  D.cards=D.cards.filter(c=>c.id!==id);
+  save();closeModalDirect();renderCards();
+}
+
+function openLogPayment(){
+  if(!D.cards.length){alert("Add at least one card first.");return;}
+  openModal(`
+    <div class="h2" style="margin-bottom:16px;">Log Payment</div>
+    <div class="field"><label>Card</label>
+      <select id="m-pcard">${D.cards.map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select>
+    </div>
+    <div class="field"><label>Amount Paid ($)</label><input id="m-pamt" type="number" placeholder="0" inputmode="decimal"/></div>
+    <div class="field"><label>Payment Type</label>
+      <select id="m-ptype"><option value="minimum">Minimum payment</option><option value="extra">Extra payment</option></select>
+    </div>
+    <div class="field"><label>Note (optional)</label><input id="m-pnote" placeholder="e.g. March payment"/></div>
+    <button class="btn btn-green" style="margin-top:8px;" onclick="savePayment()">Log Payment</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModalDirect()">Cancel</button>
+  `);
+}
+
+function savePayment(){
+  const cardId=document.getElementById("m-pcard").value;
+  const amt=parseFloat(document.getElementById("m-pamt").value);
+  const type=document.getElementById("m-ptype").value;
+  const note=document.getElementById("m-pnote").value.trim();
+  if(!amt||amt<=0){alert("Enter a valid payment amount.");return;}
+  const card=D.cards.find(c=>c.id===cardId);if(!card)return;
+  card.balance=Math.max(0,parseFloat(card.balance)-amt);
+  const now=new Date();
+  D.payments.push({id:Date.now().toString(),cardId,cardName:card.name,amount:amt,type,note,date:`${MONTHS[now.getMonth()].slice(0,3)} ${now.getDate()}, ${now.getFullYear()}`});
+  save();closeModalDirect();renderPayments();
+}
+
+function openAddExpense(){
+  openModal(`
+    <div class="h2" style="margin-bottom:16px;">Log Expense</div>
+    <div class="field"><label>Amount ($)</label><input id="m-eamt" type="number" placeholder="0" inputmode="decimal"/></div>
+    <div class="field"><label>Category</label>
+      <select id="m-ecat">${CATS.map(c=>`<option>${c}</option>`).join("")}</select>
+    </div>
+    <div class="field"><label>Note (optional)</label><input id="m-enote" placeholder="e.g. Groceries — Publix"/></div>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="saveExpense()">Save Expense</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModalDirect()">Cancel</button>
+  `);
+}
+
+function saveExpense(){
+  const amt=parseFloat(document.getElementById("m-eamt").value);
+  const cat=document.getElementById("m-ecat").value;
+  const note=document.getElementById("m-enote").value.trim();
+  if(!amt||amt<=0){alert("Enter a valid amount.");return;}
+  const now=new Date();
+  D.budget.expenses.push({id:Date.now().toString(),amount:amt,category:cat,note,date:`${MONTHS[now.getMonth()].slice(0,3)} ${now.getDate()}`});
+  save();closeModalDirect();renderBudget();
+}
+
+function editIncome(){
+  openModal(`
+    <div class="h2" style="margin-bottom:16px;">Monthly Income</div>
+    <div class="field"><label>Take-home Income ($)</label><input id="m-inc" type="number" value="${D.budget.income||""}" placeholder="0" inputmode="decimal"/></div>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="saveIncome()">Save</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="closeModalDirect()">Cancel</button>
+  `);
+}
+
+function saveIncome(){
+  D.budget.income=parseFloat(document.getElementById("m-inc").value)||0;
+  save();closeModalDirect();renderBudget();
+}
+
+load();
+renderDash();
+</script>
+</body>
+</html>
